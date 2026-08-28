@@ -136,6 +136,11 @@ public:
   int get_exit_status() noexcept;
   /// If process is finished, returns true and sets the exit status. Returns false otherwise.
   bool try_get_exit_status(int &exit_status) noexcept;
+  /// Relinquish ownership of a running process without terminating it.
+  /// Returns false when standard streams are still managed by this object.
+  bool detach() noexcept;
+  /// Returns true after detach() has relinquished process ownership.
+  bool is_detached() const noexcept;
   /// Write to stdin.
   bool write(const char *bytes, size_t n);
   /// Write to stdin. Convenience function using write(const char *, size_t).
@@ -155,6 +160,7 @@ public:
 private:
   Data data;
   bool closed;
+  bool detached{false};
   std::mutex close_mutex;
   std::function<void(const char *bytes, size_t n)> read_stdout;
   std::function<void(const char *bytes, size_t n)> read_stderr;

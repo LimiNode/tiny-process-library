@@ -433,6 +433,34 @@ bool Process::try_get_exit_status(int &exit_status) noexcept {
   return true;
 }
 
+bool Process::detach() noexcept {
+  std::lock_guard<std::mutex> lock(close_mutex);
+  if(detached)
+    return true;
+  if(closed || data.id <= 0 || stdout_stderr_thread.joinable() || stdin_fd || stdout_fd || stderr_fd)
+    return false;
+
+  const id_type process_id = data.id;
+  try {
+    std::thread([process_id] {
+      int exit_status = 0;
+      while(waitpid(process_id, &exit_status, 0) < 0 && errno == EINTR) {
+      }
+    }).detach();
+  }
+  catch(...) {
+    return false;
+  }
+
+  detached = true;
+  closed = true;
+  return true;
+}
+
+bool Process::is_detached() const noexcept {
+  return detached;
+}
+
 void Process::close_fds() noexcept {
   if(stdout_stderr_thread.joinable())
     stdout_stderr_thread.join();

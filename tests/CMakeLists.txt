@@ -15,3 +15,7 @@ add_test(tpl_multithread_test tpl_multithread_test)
 add_executable(tpl_path_test path_test.cpp)
 target_link_libraries(tpl_path_test tiny-process-library)
 add_test(tpl_path_test tpl_path_test)
+
+add_executable(tpl_detach_test detach_test.cpp)
+target_link_libraries(tpl_detach_test tiny-process-library)
+add_test(tpl_detach_test tpl_detach_test)
